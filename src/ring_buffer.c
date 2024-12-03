@@ -7,7 +7,8 @@
 #include "utils.h"
 
 
-unsigned long peek_head(timestamp_list_t *list) {
+unsigned long peek_head(timestamp_list_t *list)
+{
 	timestamp_t *head = list->head;
 
 	if (head)
@@ -15,12 +16,14 @@ unsigned long peek_head(timestamp_list_t *list) {
 	return -1;
 }
 
-void timestamp_list_init(timestamp_list_t *list) {
+void timestamp_list_init(timestamp_list_t *list)
+{
 	list->head = NULL;
 	list->tail = NULL;
 }
 
-void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp) {
+void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp)
+{
 	timestamp_t *new_node = malloc(sizeof(timestamp_t));
 	DIE(new_node == NULL, "malloc timestamp");
 
@@ -35,7 +38,8 @@ void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp) {
 	list->tail = new_node;
 }
 
-unsigned long timestamp_list_remove_head(timestamp_list_t *list) {
+unsigned long timestamp_list_remove_head(timestamp_list_t *list)
+{
 	if (!list->head)
 		return 0;
 
@@ -77,14 +81,13 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 	/* TODO: implement ring_buffer_enqueue */
 	pthread_mutex_lock(&ring->mutex);
 
-	while (ring->len + size > ring->cap && !ring->stopped) {
+	while (ring->len + size > ring->cap && !ring->stopped)
 		pthread_cond_wait(&ring->not_full, &ring->mutex);
-	}
 
-	if (ring->stopped) {
+	if (ring->stopped)
 		pthread_mutex_unlock(&ring->mutex);
 		return -1;
-	}
+
 
 	memcpy(ring->data + ring->write_pos, data, size);
 	ring->write_pos = (ring->write_pos + size) % ring->cap;
@@ -101,14 +104,14 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 	/* TODO: Implement ring_buffer_dequeue */
 	pthread_mutex_lock(&ring->mutex);
 
-	while (ring->len < size && !ring->stopped) {
+	while (ring->len < size && !ring->stopped)
 		pthread_cond_wait(&ring->not_empty, &ring->mutex);
-	}
 
-	if (ring->len < size && ring->stopped) {
+
+	if (ring->len < size && ring->stopped)
 		pthread_mutex_unlock(&ring->mutex);
 		return -1;
-	}
+
 
 	memcpy(data, ring->data + ring->read_pos, size);
 	ring->read_pos = (ring->read_pos + size) % ring->cap;
