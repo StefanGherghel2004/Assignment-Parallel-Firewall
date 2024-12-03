@@ -17,6 +17,5 @@ int create_consumers(pthread_t *tids,
 					int num_consumers,
 					so_ring_buffer_t *rb,
 					const char *out_filename);
-					
 
 #endif /* __SO_CONSUMER_H__ */

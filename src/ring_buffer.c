@@ -9,6 +9,7 @@
 
 unsigned long peek_head(timestamp_list_t *list) {
 	timestamp_t *head = list->head;
+
 	if (head)
 		return head->timestamp;
 	return -1;

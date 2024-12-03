@@ -24,12 +24,10 @@ void publish_data(so_ring_buffer_t *rb, const char *filename)
 
 		pthread_mutex_lock(&rb->mutex);
 		timestamp_list_add_tail(&rb->timestamps, pkt->hdr.timestamp);
-		
+
 		pthread_mutex_unlock(&rb->mutex);
 		/* enequeue packet into ring buffer */
 		ring_buffer_enqueue(rb, buffer, sz);
-
-
 	}
 
 	ring_buffer_stop(rb);
