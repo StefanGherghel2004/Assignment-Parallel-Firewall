@@ -25,6 +25,7 @@ void timestamp_list_init(timestamp_list_t *list)
 void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp)
 {
 	timestamp_t *new_node = malloc(sizeof(timestamp_t));
+
 	DIE(new_node == NULL, "malloc timestamp");
 
 	new_node->timestamp = timestamp;
