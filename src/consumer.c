@@ -23,7 +23,7 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 
 		pthread_mutex_lock(&ctx->producer_rb->mutex);
 
-		while (ctx->producer_rb->timestamps.head == NULL || 
+		while (ctx->producer_rb->timestamps.head == NULL ||
 			   peek_head(&ctx->producer_rb->timestamps) != pkt->hdr.timestamp) {
 			pthread_cond_wait(&ctx->producer_rb->extra_conditional, &ctx->producer_rb->mutex);
 		}
