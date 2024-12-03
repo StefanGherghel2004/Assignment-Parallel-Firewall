@@ -20,19 +20,6 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 		// ??
 		int action = process_packet(pkt);
 		unsigned long hash = packet_hash(pkt);
-
-		pthread_mutex_lock(&ctx->producer_rb->mutex);
-
-		while (ctx->producer_rb->timestamps.head == NULL ||
-			   peek_head(&ctx->producer_rb->timestamps) != pkt->hdr.timestamp) {
-			pthread_cond_wait(&ctx->producer_rb->extra_conditional, &ctx->producer_rb->mutex);
-		}
-
-		timestamp_list_remove_head(&ctx->producer_rb->timestamps);
-		pthread_cond_broadcast(&ctx->producer_rb->extra_conditional);
-
-		pthread_mutex_unlock(&ctx->producer_rb->mutex);
-
 		len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
 					   RES_TO_STR(action), hash, pkt->hdr.timestamp);
 		write(ctx->out_fd, out_buf, len);
