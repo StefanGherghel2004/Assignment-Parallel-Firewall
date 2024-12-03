@@ -22,6 +22,9 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 	pthread_cond_init(&ring->not_full, NULL);
 	ring->stopped = 0;
 
+	ring->array[20000];
+	ring->timestamp_idx = 0;
+	ring->first_timestamp_idx = 0;
 	return 0;
 }
 

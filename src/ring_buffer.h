@@ -6,6 +6,8 @@
 #include <sys/types.h>
 #include <string.h>
 
+#include <pthread.h>
+
 typedef struct so_ring_buffer_t {
 	char *data;
 
@@ -20,6 +22,13 @@ typedef struct so_ring_buffer_t {
 	pthread_mutex_t mutex;
 	pthread_cond_t not_empty;
 	pthread_cond_t not_full;
+
+	//unsigned long *timestamps; // Array to store timestamps
+    //size_t ts_read_pos;        // Read position for timestamps
+    //size_t ts_write_pos;       // Write position for timestamps
+	int array[20000];
+	int timestamp_idx;
+	int first_timestamp_idx;
 	/* TODO: Add syncronization primitives */
 } so_ring_buffer_t;
 
