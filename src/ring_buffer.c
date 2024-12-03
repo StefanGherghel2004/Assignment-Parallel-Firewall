@@ -9,9 +9,8 @@
 
 unsigned long peek_head(timestamp_list_t *list) {
 	timestamp_t *head = list->head;
-	if (head) {
+	if (head)
 		return head->timestamp;
-	}
 	return -1;
 }
 
@@ -27,26 +26,24 @@ void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp) {
 	new_node->timestamp = timestamp;
 	new_node->next = NULL;
 
-	if (list->tail) {
+	if (list->tail)
 		list->tail->next = new_node;
-	} else {
+	else
 		list->head = new_node;
-	}
+
 	list->tail = new_node;
 }
 
 unsigned long timestamp_list_remove_head(timestamp_list_t *list) {
-	if (!list->head) {
-		return 0; // Or any other value to indicate the list is empty
-	}
+	if (!list->head)
+		return 0;
 
 	timestamp_t *old_head = list->head;
 	unsigned long timestamp = old_head->timestamp;
 
 	list->head = old_head->next;
-	if (!list->head) {
-		list->tail = NULL; // List is now empty
-	}
+	if (!list->head)
+		list->tail = NULL;
 
 	free(old_head);
 	return timestamp;
