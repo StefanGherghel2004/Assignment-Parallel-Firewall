@@ -9,10 +9,6 @@
 #include "packet.h"
 #include "utils.h"
 
-static pthread_mutex_t timestamp_mutex = PTHREAD_MUTEX_INITIALIZER;
-static unsigned long current_timestamp = 0;
-static pthread_cond_t timestamp_cond = PTHREAD_COND_INITIALIZER;
-
 void consumer_thread(so_consumer_ctx_t *ctx)
 {
 	/* TODO: implement consumer thread */
@@ -26,20 +22,16 @@ void consumer_thread(so_consumer_ctx_t *ctx)
         int action = process_packet(pkt);
         unsigned long hash = packet_hash(pkt);
 
-		pthread_mutex_lock(&timestamp_mutex);
-        
-        while (pkt->hdr.timestamp < current_timestamp && !ctx->producer_rb->stopped) {
-            pthread_cond_wait(&timestamp_cond, &timestamp_mutex);
-			//printf("Current timestamp: %lu\n", current_timestamp);
-        }
+		pthread_mutex_lock(&ctx->producer_rb->mutex);
 
-        current_timestamp = pkt->hdr.timestamp;
+		while (peek_head(&ctx->producer_rb->timestamps) != pkt->hdr.timestamp) {
+			pthread_cond_wait(&ctx->producer_rb->extra_conditional, &ctx->producer_rb->mutex);
+		}
 
-        pthread_cond_broadcast(&timestamp_cond);
+		timestamp_list_remove_head(&ctx->producer_rb->timestamps);
+		pthread_cond_broadcast(&ctx->producer_rb->extra_conditional);
 
-        pthread_mutex_unlock(&timestamp_mutex);
-
-        
+		pthread_mutex_unlock(&ctx->producer_rb->mutex);
         len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
                        RES_TO_STR(action), hash, pkt->hdr.timestamp);
         write(ctx->out_fd, out_buf, len);

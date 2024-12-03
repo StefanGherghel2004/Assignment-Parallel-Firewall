@@ -10,7 +10,6 @@ typedef struct so_consumer_ctx_t {
 	struct so_ring_buffer_t *producer_rb;
 
 	int out_fd;
-	int consumer_id;
     /* TODO: add synchronization primitives for timestamp ordering */
 } so_consumer_ctx_t;
 

@@ -6,6 +6,52 @@
 #include <pthread.h>
 #include "utils.h"
 
+
+unsigned long peek_head(timestamp_list_t *list) {
+	timestamp_t *head = list->head;
+	if (head) {
+		return head->timestamp;
+	}
+	return -1;
+}
+
+void timestamp_list_init(timestamp_list_t *list) {
+	list->head = NULL;
+	list->tail = NULL;
+}
+
+void timestamp_list_add_tail(timestamp_list_t *list, unsigned long timestamp) {
+	timestamp_t *new_node = malloc(sizeof(timestamp_t));
+	DIE(new_node == NULL, "malloc timestamp");
+
+	new_node->timestamp = timestamp;
+	new_node->next = NULL;
+
+	if (list->tail) {
+		list->tail->next = new_node;
+	} else {
+		list->head = new_node;
+	}
+	list->tail = new_node;
+}
+
+unsigned long timestamp_list_remove_head(timestamp_list_t *list) {
+	if (!list->head) {
+		return 0; // Or any other value to indicate the list is empty
+	}
+
+	timestamp_t *old_head = list->head;
+	unsigned long timestamp = old_head->timestamp;
+
+	list->head = old_head->next;
+	if (!list->head) {
+		list->tail = NULL; // List is now empty
+	}
+
+	free(old_head);
+	return timestamp;
+}
+
 int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 {
 	/* TODO: implement ring_buffer_init */
@@ -20,11 +66,11 @@ int ring_buffer_init(so_ring_buffer_t *ring, size_t cap)
 	pthread_mutex_init(&ring->mutex, NULL);
 	pthread_cond_init(&ring->not_empty, NULL);
 	pthread_cond_init(&ring->not_full, NULL);
+	pthread_cond_init(&ring->extra_conditional, NULL);
 	ring->stopped = 0;
 
-	ring->array[20000];
-	ring->timestamp_idx = 0;
-	ring->first_timestamp_idx = 0;
+	timestamp_list_init(&ring->timestamps);
+
 	return 0;
 }
 
@@ -83,14 +129,15 @@ void ring_buffer_destroy(so_ring_buffer_t *ring)
 	pthread_mutex_destroy(&ring->mutex);
 	pthread_cond_destroy(&ring->not_empty);
 	pthread_cond_destroy(&ring->not_full);
+	pthread_cond_destroy(&ring->extra_conditional);
 }
 
 void ring_buffer_stop(so_ring_buffer_t *ring)
 {
 	/* TODO: Implement ring_buffer_stop */
-	//pthread_mutex_lock(&ring->mutex);
+	pthread_mutex_lock(&ring->mutex);
 	ring->stopped = 1;
 	pthread_cond_broadcast(&ring->not_empty);
 	pthread_cond_broadcast(&ring->not_full);
-	//pthread_mutex_unlock(&ring->mutex);
+	pthread_mutex_unlock(&ring->mutex);
 }
