@@ -18,7 +18,7 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 
     while ((sz = ring_buffer_dequeue(ctx->producer_rb, buffer, PKT_SZ)) > 0) {
         struct so_packet_t *pkt = (struct so_packet_t *)buffer;
-		// why doesn't this work?
+		// why doesn't it work
         int action = process_packet(pkt);
         unsigned long hash = packet_hash(pkt);
 
