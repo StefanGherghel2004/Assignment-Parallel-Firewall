@@ -35,7 +35,7 @@ typedef struct so_ring_buffer_t {
 	pthread_cond_t not_full;
 	timestamp_list_t timestamps;
 	pthread_cond_t extra_conditional;
-	
+
 	/* TODO: Add syncronization primitives */
 } so_ring_buffer_t;
 
