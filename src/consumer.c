@@ -12,34 +12,33 @@
 void consumer_thread(so_consumer_ctx_t *ctx)
 {
 	char buffer[PKT_SZ], out_buf[PKT_SZ];
-    ssize_t sz;
-    int len;
+	ssize_t sz;
+	int len;
 
-    while ((sz = ring_buffer_dequeue(ctx->producer_rb, buffer, PKT_SZ)) > 0) {
-        struct so_packet_t *pkt = (struct so_packet_t *)buffer;
+	while ((sz = ring_buffer_dequeue(ctx->producer_rb, buffer, PKT_SZ)) > 0) {
+		struct so_packet_t *pkt = (struct so_packet_t *)buffer;
 
-        int action = process_packet(pkt);
-        unsigned long hash = packet_hash(pkt);
+		int action = process_packet(pkt);
+		unsigned long hash = packet_hash(pkt);
 
-        pthread_mutex_lock(&ctx->producer_rb->mutex);
+		pthread_mutex_lock(&ctx->producer_rb->mutex);
 
-        while (ctx->producer_rb->timestamps.head == NULL || peek_head(&ctx->producer_rb->timestamps) != pkt->hdr.timestamp) {
-            pthread_cond_wait(&ctx->producer_rb->extra_conditional, &ctx->producer_rb->mutex);
-        }
+		while (ctx->producer_rb->timestamps.head == NULL || 
+			   peek_head(&ctx->producer_rb->timestamps) != pkt->hdr.timestamp) {
+			pthread_cond_wait(&ctx->producer_rb->extra_conditional, &ctx->producer_rb->mutex);
+		}
 
-        if (peek_head(&ctx->producer_rb->timestamps) == pkt->hdr.timestamp) {
-            timestamp_list_remove_head(&ctx->producer_rb->timestamps);
-            pthread_cond_broadcast(&ctx->producer_rb->extra_conditional);
-        }
+		timestamp_list_remove_head(&ctx->producer_rb->timestamps);
+		pthread_cond_broadcast(&ctx->producer_rb->extra_conditional);
 
-        pthread_mutex_unlock(&ctx->producer_rb->mutex);
+		pthread_mutex_unlock(&ctx->producer_rb->mutex);
 
-        len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
-                       RES_TO_STR(action), hash, pkt->hdr.timestamp);
-        write(ctx->out_fd, out_buf, len);
-    }
+		len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
+					   RES_TO_STR(action), hash, pkt->hdr.timestamp);
+		write(ctx->out_fd, out_buf, len);
+	}
 
-    pthread_exit(NULL);
+	pthread_exit(NULL);
 }
 
 int create_consumers(pthread_t *tids,
