@@ -84,9 +84,10 @@ ssize_t ring_buffer_enqueue(so_ring_buffer_t *ring, void *data, size_t size)
 	while (ring->len + size > ring->cap && !ring->stopped)
 		pthread_cond_wait(&ring->not_full, &ring->mutex);
 
-	if (ring->stopped)
+	if (ring->stopped) {
 		pthread_mutex_unlock(&ring->mutex);
 		return -1;
+	}
 
 
 	memcpy(ring->data + ring->write_pos, data, size);
@@ -108,9 +109,10 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 		pthread_cond_wait(&ring->not_empty, &ring->mutex);
 
 
-	if (ring->len < size && ring->stopped)
+	if (ring->len < size && ring->stopped) {
 		pthread_mutex_unlock(&ring->mutex);
 		return -1;
+	}
 
 
 	memcpy(data, ring->data + ring->read_pos, size);
