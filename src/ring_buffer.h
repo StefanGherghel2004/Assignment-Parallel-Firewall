@@ -37,8 +37,8 @@ typedef struct so_ring_buffer_t {
 	pthread_cond_t extra_conditional;
 
 	//unsigned long *timestamps; // Array to store timestamps
-    //size_t ts_read_pos;        // Read position for timestamps
-    //size_t ts_write_pos;       // Write position for timestamps
+	//size_t ts_read_pos;        // Read position for timestamps
+	//size_t ts_write_pos;       // Write position for timestamps
 
 	/* TODO: Add syncronization primitives */
 } so_ring_buffer_t;
