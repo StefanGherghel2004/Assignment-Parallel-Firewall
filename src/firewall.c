@@ -64,6 +64,7 @@ int main(int argc, char **argv)
 
 	/* create consumer threads */
 	threads = create_consumers(thread_ids, num_consumers, &ring_buffer, argv[2]);
+	DIE(threads < 0, "create_consumers");
 
 	/* start publishing data */
 	publish_data(&ring_buffer, argv[1]);

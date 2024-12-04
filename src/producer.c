@@ -20,12 +20,7 @@ void publish_data(so_ring_buffer_t *rb, const char *filename)
 
 	while ((sz = read(fd, buffer, PKT_SZ)) != 0) {
 		DIE(sz != PKT_SZ, "packet truncated");
-		so_packet_t *pkt = (so_packet_t *)buffer;
 
-		pthread_mutex_lock(&rb->mutex);
-		timestamp_list_add_tail(&rb->timestamps, pkt->hdr.timestamp);
-
-		pthread_mutex_unlock(&rb->mutex);
 		/* enequeue packet into ring buffer */
 		ring_buffer_enqueue(rb, buffer, sz);
 	}

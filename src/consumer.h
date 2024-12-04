@@ -9,6 +9,7 @@
 typedef struct so_consumer_ctx_t {
 	struct so_ring_buffer_t *producer_rb;
 
+	// file descriptor for the output file (to not pass as argument to the consumer_thread)
 	int out_fd;
     /* TODO: add synchronization primitives for timestamp ordering */
 } so_consumer_ctx_t;

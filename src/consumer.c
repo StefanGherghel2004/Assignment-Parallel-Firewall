@@ -17,9 +17,9 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 
 	while ((sz = ring_buffer_dequeue(ctx->producer_rb, buffer, PKT_SZ)) > 0) {
 		struct so_packet_t *pkt = (struct so_packet_t *)buffer;
-		// ??
 		int action = process_packet(pkt);
 		unsigned long hash = packet_hash(pkt);
+
 		len = snprintf(out_buf, sizeof(out_buf), "%s %016lx %lu\n",
 					   RES_TO_STR(action), hash, pkt->hdr.timestamp);
 		write(ctx->out_fd, out_buf, len);
