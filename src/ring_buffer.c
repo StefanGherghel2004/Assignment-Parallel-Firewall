@@ -91,6 +91,5 @@ void ring_buffer_stop(so_ring_buffer_t *ring)
 {
 	/* TODO: Implement ring_buffer_stop */
 	ring->producer_stopped = 1;
-	pthread_cond_broadcast(&ring->not_empty);
-	pthread_cond_broadcast(&ring->not_full);
+	//pthread_cond_signal(&ring->not_empty);
 }
