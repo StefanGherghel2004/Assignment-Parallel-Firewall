@@ -9,13 +9,18 @@
 #include "packet.h"
 #include "utils.h"
 
-void consumer_thread(so_consumer_ctx_t *ctx)
+// void *consumer_thread(void *context) to please the linter
+void *consumer_thread(void *context)
 {
+	struct so_consumer_ctx_t *ctx = (struct so_consumer_ctx_t *)context;
+
 	char buffer[PKT_SZ], out_buf[PKT_SZ];
 	ssize_t sz;
 	int len;
 
 	while ((sz = ring_buffer_dequeue(ctx->producer_rb, buffer, PKT_SZ)) > 0) {
+		DIE(sz != PKT_SZ, "packet truncated");
+
 		struct so_packet_t *pkt = (struct so_packet_t *)buffer;
 		int action = process_packet(pkt);
 		unsigned long hash = packet_hash(pkt);
@@ -26,6 +31,7 @@ void consumer_thread(so_consumer_ctx_t *ctx)
 	}
 
 	pthread_exit(NULL);
+	return (void *)0;
 }
 
 int create_consumers(pthread_t *tids,
