@@ -9,7 +9,7 @@
 #include "packet.h"
 #include "utils.h"
 
-// void *consumer_thread(void *context) to please the linter
+//void *consumer_thread(void *context) to please the linter
 void *consumer_thread(void *context)
 {
 	struct so_consumer_ctx_t *ctx = (struct so_consumer_ctx_t *)context;
