@@ -70,7 +70,7 @@ ssize_t ring_buffer_dequeue(so_ring_buffer_t *ring, void *data, size_t size)
 	ring->len -= size;
 
 	// signal one thread (producer thread in our case) that the buffer is not full
-	// so it can enqueue more data if waiting /
+	// so it can enqueue more data if waiting
 	pthread_cond_signal(&ring->not_full);
 	pthread_mutex_unlock(&ring->mutex);
 
